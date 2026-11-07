@@ -10,6 +10,7 @@
     "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
     "dev:node": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "setup": "tsx scripts/setup.ts",
     "guide": "tsx scripts/guide.ts",
     "migrations": "tsx scripts/migrations.ts",
     "deploy": "pnpm guide && pnpm migrations && wrangler d1 migrations apply DB --remote && wrangler deploy",
@@ -36,5 +37,21 @@
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
     "wrangler": "4.158.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "API_KEYS": {
+        "description": "Client keys as `name:sha256`, comma-separated. Make one: `node -e \"const c=require('node:crypto');const k='ntf_'+c.randomBytes(24).toString('base64url');console.log(k, c.createHash('sha256').update(k).digest('hex'))\"` \u2014 keep the key, paste `owner:<hash>` here."
+      },
+      "CALLBACK_SIGNING_KEY": {
+        "description": "Signs callback POSTs (`X-Notify-Signature`). Generate with `openssl rand -hex 32`."
+      },
+      "CONSOLE_ORIGINS": {
+        "description": "Optional: browser origins allowed cross-origin (a console app), comma-separated."
+      },
+      "PUBLIC_HOST": {
+        "description": "Your Worker's host, e.g. `notify.example.com` or `notify-api.<you>.workers.dev` (the MCP endpoint accepts browser calls from it)."
+      }
+    }
   }
 }
