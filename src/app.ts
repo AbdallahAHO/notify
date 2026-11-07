@@ -17,7 +17,7 @@ import { accessOwner, createAgentApi, createOAuth, dbGuardStore, dbOAuthStore, f
 import { mountA2A } from './kit/a2a/index.js'
 import { inProcess, mcpServerFactory, mountMcp, type McpPrompt } from './kit/mcp/index.js'
 
-export type Env = { API_KEYS?: string; CALLBACK_SIGNING_KEY?: string; /** Browser origins allowed to call cross-origin (the notify-console app), comma-separated. */ CONSOLE_ORIGINS?: string; OAUTH_SIGNING_KEY?: string; ACCESS_TEAM?: string; ACCESS_AUD?: string; PUBLIC_HOST?: string }
+export type Env = { /** Node only: `cloudflare` or `1` when a proxy in front sets the client IP headers (see src/server.ts). */ TRUST_PROXY?: string; API_KEYS?: string; CALLBACK_SIGNING_KEY?: string; /** Browser origins allowed to call cross-origin (the notify-console app), comma-separated. */ CONSOLE_ORIGINS?: string; OAUTH_SIGNING_KEY?: string; ACCESS_TEAM?: string; ACCESS_AUD?: string; PUBLIC_HOST?: string }
 
 export const VERSION = '0.1.0'
 export const TOOLS = FEATURES.flatMap((feature) => feature.tools)

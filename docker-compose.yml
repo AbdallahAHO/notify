@@ -1,0 +1,18 @@
+# One service, one volume. Secrets come from the environment (Coolify: the service's env; locally: a .env file)
+services:
+  notify:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      API_KEYS: ${API_KEYS:?name:sha256 of each client key, comma-separated}
+      CALLBACK_SIGNING_KEY: ${CALLBACK_SIGNING_KEY:-}
+      CONSOLE_ORIGINS: ${CONSOLE_ORIGINS:-}
+      PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+      # Behind a proxy that sets the client IP (Coolify/Traefik: 1, Cloudflare Tunnel: cloudflare); unset for plain Docker
+      # TRUST_PROXY: ${TRUST_PROXY:-}
+    volumes:
+      - notify-state:/state
+    restart: unless-stopped
+volumes:
+  notify-state:
