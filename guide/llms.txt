@@ -1,0 +1,50 @@
+# Notify
+
+> Reach the owner on their devices (small ESP32 screens with buttons) and webhooks, and get the answer back. You send an **ask**: a `message`, a `notification`, an `approval` or a `question` with up to 4 buttons. It goes to every **destination** you name; the first answer from any of them answers it, and it is withdrawn everywhere else. Use it when you need a human decision (deploy? merge? which option?) or want to tell the owner something they should see now.
+
+Base URL: {{origin}}. **Auth:** `Authorization: Bearer <key>` on every call (keys are per client; the owner issues them). Responses are HAL JSON (follow `_links`); errors are problem+json with a `code` and a `detail` saying what to change. {{api.operations}} operations: {{origin}}/openapi.json · MCP server ({{mcp.count}} tools): {{origin}}/mcp.
+
+## Start here
+
+1. Who can you reach: `GET /api/destinations` (ids, `tags`, and whether each device is `online`).
+2. Ask and wait in one call: `POST /api/asks?wait=30` with
+   `{"to":["tag:desk"],"kind":"approval","title":"Deploy reelandsheet?","body":"3 commits behind main"}` (buttons
+   Approve/Deny), or a `question` with your own buttons: `"kind":"question","actions":["EU","US","Both"]`.
+   Done when the answer's `status` is not `open`: `answered` (read `answer`, the exact button label), `dismissed`,
+   `cancelled` or `expired`.
+3. Still `open` after 30 s (people are slow): `GET /api/asks/{id}?wait=30`, again, until it is final or its `ttl`
+   (default 600 s) runs out. Each call returns at once when the answer lands.
+4. No longer needed (you found out another way): `POST /api/asks/{id}/cancel` withdraws it from every screen.
+
+Fire and forget (no answer needed): `kind: "notification"` (or `message`) and no `wait`. Not waiting at all (a
+workflow tool like n8n): pass `callbackUrl`; it is POSTed the final `{id, status, answer, answeredBy}`.
+
+## Rules
+
+- **Limits** (the devices' screens): `title` ≤ 40 characters, `body` ≤ 160, at most 4 `actions` of ≤ 12 characters
+  each, `ttl` 10–86400 s. Plain ASCII shows best. Over a limit is a 400 naming the field.
+- **Kinds:** `question` needs 1–4 `actions`; `approval` defaults to `["Approve","Deny"]`; `message` and
+  `notification` take no actions (the owner can only dismiss or acknowledge them, which finishes them as `dismissed`).
+- **`to`** takes destination ids (`dst_…`) and `tag:<tag>`, mixed. Nothing active matching is a 422; list destinations
+  and pick again. One ask can reach several destinations; the first final answer wins, and later ones are ignored.
+- Branch on `answer` as an exact label: it is one of the `actions` you sent, character for character.
+- 60 asks per hour per key; past that a 429 with `Retry-After`. Don't loop asks: one ask, then wait on it.
+- Enrolling and revoking destinations (`POST /api/destinations`, `DELETE /api/destinations/{id}`) is the owner's job:
+  it mints a device token or a webhook secret. Don't do it unless asked.
+
+## When stuck
+
+{{api.unblock}}
+
+## Docs
+
+- [Concepts](/agents/concepts.md): asks, destinations, deliveries and their states, fan-out, waiting, how devices and webhooks answer, signatures.
+- [Endpoints](/agents/endpoints.md): every operation, generated from the spec, with a working example call.
+- [MCP and A2A](/agents/mcp.md): connecting, and every tool with the route it calls.
+- [Everything in one file](/llms-full.txt).
+
+## Skills
+
+Playbooks for whole tasks: [SKILL.md](/skills/notify/SKILL.md) routes between them.
+
+{{skills.notify.playbooks}}
