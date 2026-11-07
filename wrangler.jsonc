@@ -11,7 +11,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "observability": { "enabled": true },
-  // Enable at prod: the custom domain (needs a token with --with-zone aaho.cloud)
+  // Enable at prod: the custom domain (the token needs Workers Routes Write + Zone Read on its zone)
   // "routes": [{ "pattern": "notify.aaho.cloud", "custom_domain": true }],
   "d1_databases": [
     // migrations/ is written by `pnpm migrations` from every feature's steps and applied at deploy
