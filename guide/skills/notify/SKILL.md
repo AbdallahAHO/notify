@@ -18,7 +18,7 @@ curl -fsS -H "Authorization: Bearer $NOTIFY_API_KEY" "{{origin}}/api/destination
 |---|---|
 | get a decision (approve, yes/no, pick one) and act on it | [ask-and-wait](references/ask-and-wait.md) |
 | tell the owner something without needing an answer | [notify-the-owner](references/notify-the-owner.md) |
-| enroll a new device or webhook (only when the owner asks) | [enroll-a-destination](references/enroll-a-destination.md) |
+| pair a device showing a code, or enroll a webhook (only when the owner asks) | [enroll-a-destination](references/enroll-a-destination.md) |
 
 ## Rules
 

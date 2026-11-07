@@ -33,6 +33,8 @@ export const destinationsRepo = (db: Db) => {
     },
     update: (id: string, change: { name?: string; tags?: string[] }) =>
       db.update(destinations).set({ ...(change.name === undefined ? {} : { name: change.name }), ...(change.tags === undefined ? {} : { tags: JSON.stringify(change.tags) }), updatedAt: now() }).where(eq(destinations.id, id)),
+    /** Gives a device its token (pairing mints it when the device first collects it). */
+    setToken: (id: string, tokenHash: string) => db.update(destinations).set({ tokenHash, updatedAt: now() }).where(and(eq(destinations.id, id), isNull(destinations.tokenHash))),
     revoke: (id: string) => db.update(destinations).set({ revokedAt: now(), updatedAt: now() }).where(and(eq(destinations.id, id), isNull(destinations.revokedAt))),
     seen: (id: string, status?: unknown) =>
       db.update(destinations).set({ lastSeenAt: now(), ...(status === undefined ? {} : { lastStatus: JSON.stringify(status) }) }).where(eq(destinations.id, id)),

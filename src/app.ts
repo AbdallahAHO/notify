@@ -10,6 +10,7 @@
 import { createRoute, z } from '@hono/zod-openapi'
 import { memorySkillFiles, SkillsExtension } from '@modelcontextprotocol/server/ext/skills'
 import { FEATURES } from './features/index.js'
+import { PAIRING_OPEN } from './features/pairing/index.js'
 import type { Outbound } from './features/asks/lifecycle.js'
 import { GUIDE_FILES } from './guide.gen.js'
 import { accessOwner, createAgentApi, createOAuth, dbGuardStore, dbOAuthStore, fillTemplate, HAL_JSON, linksOf, LinksSchema, originOf, parseApiKeys, problemResponses, serveGuide, type Db } from './kit/index.js'
@@ -22,7 +23,7 @@ export const VERSION = '0.1.0'
 export const TOOLS = FEATURES.flatMap((feature) => feature.tools)
 
 /** Paths that bring their own credential: the device socket (its token) and a webhook's answer URL (its delivery token). */
-export const SELF_AUTHENTICATED = ['/api/devices/connect', '/api/deliveries/*']
+export const SELF_AUTHENTICATED = ['/api/devices/connect', '/api/deliveries/*', ...PAIRING_OPEN]
 
 const INSTRUCTIONS = [
   'Notify reaches the owner on their devices and webhooks and brings the answer back.',

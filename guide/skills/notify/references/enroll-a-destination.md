@@ -2,11 +2,22 @@
 
 Add a device or a webhook as a place asks can go: only when the owner asks you to, since it mints a credential.
 
-## A device
+## A device, over Wi-Fi (pairing: no cable, no token to copy)
+
+The device is online, knows this service's URL, and shows a code like `K7M-4QX` on its screen.
+
+1. Get the code and a name from the owner ("Desk Muma", tags like `desk`).
+2. `POST /api/devices/pair/approve` with `{"code":"K7M-4QX","name":"Desk Muma","tags":["desk"]}`
+   (`approve_pairing` over MCP). Case and the dash don't matter. A 404 means the code is wrong, used, or older than
+   10 minutes: have the device start pairing again.
+3. Done when `GET /api/destinations/{id}` shows `online: true`: within a few seconds the device collects its token
+   (it never passes through you) and connects.
+
+## A device, by hand (USB)
 
 1. `POST /api/destinations` with `{"kind":"device","name":"Desk Muma","tags":["desk"]}`.
-2. The answer's `token` (`dtk_…`) is shown **once**. Hand it to the owner (or write it to the device over USB, NVS
-   namespace `secrets`, key `notifytok`). Don't print it in logs or commit it.
+2. The answer's `token` (`dtk_…`) is shown **once**. Write it to the device over USB (NVS namespace `secrets`, key
+   `notifytok`) or hand it to the owner. Don't print it in logs or commit it.
 3. Done when `GET /api/destinations/{id}` shows `online: true` after the device connects to
    `wss://<host>/api/devices/connect` with `Authorization: Bearer <token>` (LAN dev: `ws://<mac-ip>:8787/…`).
 

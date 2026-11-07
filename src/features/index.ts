@@ -13,6 +13,7 @@ import type { McpTool } from '../kit/mcp/index.js'
 import type { Outbound } from './asks/lifecycle.js'
 import { feature as destinations } from './destinations/index.js'
 import { feature as asks } from './asks/index.js'
+import { feature as pairing } from './pairing/index.js'
 // kit:imports
 
 /** What every feature is registered with: the database, the shared guard state, and the way out (devices, fetch). */
@@ -34,5 +35,6 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   destinations,
   asks,
+  pairing,
   // kit:features
 ]

@@ -29,8 +29,8 @@ workflow tool like n8n): pass `callbackUrl`; it is POSTed the final `{id, status
   and pick again. One ask can reach several destinations; the first final answer wins, and later ones are ignored.
 - Branch on `answer` as an exact label: it is one of the `actions` you sent, character for character.
 - 60 asks per hour per key; past that a 429 with `Retry-After`. Don't loop asks: one ask, then wait on it.
-- Enrolling and revoking destinations (`POST /api/destinations`, `DELETE /api/destinations/{id}`) is the owner's job:
-  it mints a device token or a webhook secret. Don't do it unless asked.
+- Enrolling and revoking destinations is the owner's job: don't do it unless asked. A device shows a pairing code
+  for the owner to approve (`POST /api/devices/pair/approve`); see the enroll playbook.
 
 ## When stuck
 

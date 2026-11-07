@@ -11,6 +11,13 @@ import type { DestinationRow } from './schema.js'
 
 type Routes = typeof routes
 
+/** A destination as the API shows it (never its token or secret); `online` asks the device transport. */
+export const destinationCard = (devices: DeviceChannel | undefined) => async (origin: string, row: DestinationRow) => ({
+  id: row.id, kind: row.kind, name: row.name, tags: tagsOf(row), url: row.url,
+  online: row.kind === 'device' ? !row.revokedAt && (await devices?.online(row.id).catch(() => 0) ?? 0) > 0 : null,
+  lastSeenAt: row.lastSeenAt, lastStatus: row.lastStatus ? JSON.parse(row.lastStatus) : null, revokedAt: row.revokedAt, createdAt: row.createdAt,
+  _links: linksOf(origin, { self: `${PATH}/${row.id}`, list: PATH, asks: '/api/asks' }),
+})
 
 export const destinationsHandlers = (repo: DestinationsRepo, asks: AsksRepo, devices: DeviceChannel | undefined) => {
   const rowOf = async (id: string) => {
@@ -18,12 +25,7 @@ export const destinationsHandlers = (repo: DestinationsRepo, asks: AsksRepo, dev
     if (!row) throw new ProblemError('not_found', { detail: `No destination ${id}. GET ${PATH} lists them.` })
     return row
   }
-  const cardOf = async (origin: string, row: DestinationRow) => ({
-    id: row.id, kind: row.kind, name: row.name, tags: tagsOf(row), url: row.url,
-    online: row.kind === 'device' ? !row.revokedAt && (await devices?.online(row.id).catch(() => 0) ?? 0) > 0 : null,
-    lastSeenAt: row.lastSeenAt, lastStatus: row.lastStatus ? JSON.parse(row.lastStatus) : null, revokedAt: row.revokedAt, createdAt: row.createdAt,
-    _links: linksOf(origin, { self: `${PATH}/${row.id}`, list: PATH, asks: '/api/asks' }),
-  })
+  const cardOf = destinationCard(devices)
 
   const list: RouteHandler<Routes['list']> = async (c) => {
     const { limit, kind, tag, online, includeRevoked } = c.req.valid('query')
