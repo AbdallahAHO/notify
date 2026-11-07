@@ -1,7 +1,7 @@
-// Notify on Cloudflare Workers (Escalay account, pinned; cloners change account_id, database_id and routes, see
-// AGENTS.md "Seams"). Secrets (API_KEYS, CALLBACK_SIGNING_KEY, OAUTH_SIGNING_KEY)
-// go in with `wrangler secret put`, locally in .dev.vars (git-ignored; copy .dev.vars.example). The prod checklist is
-// in AGENTS.md: create the D1 database remotely and put its id below before the first deploy.
+// Notify on Cloudflare Workers. The owner's account, D1 id and custom domain are pinned here; cloners run
+// `pnpm run setup` (or change account_id, database_id and routes by hand, see AGENTS.md "Seams"). Secrets
+// (API_KEYS, CALLBACK_SIGNING_KEY, PUBLIC_HOST, CONSOLE_ORIGINS) go in with `wrangler secret put`/`bulk`, locally in
+// .dev.vars (git-ignored; copy .dev.vars.example).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "notify-api",
@@ -11,11 +11,11 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
   "observability": { "enabled": true },
-  // Enable at prod: the custom domain (the token needs Workers Routes Write + Zone Read on its zone)
-  // "routes": [{ "pattern": "notify.aaho.cloud", "custom_domain": true }],
+  // The custom domain (the deploy token needs Workers Routes Write + Zone Read on its zone)
+  "routes": [{ "pattern": "notify.aaho.cloud", "custom_domain": true }],
   "d1_databases": [
     // migrations/ is written by `pnpm migrations` from every feature's steps and applied at deploy
-    { "binding": "DB", "database_name": "notify-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "notify-db", "database_id": "f9c82f10-f03b-430e-9959-df28de817fd6", "migrations_dir": "migrations" }
   ],
   // One DeviceHub per device destination: holds its hibernating WebSockets
   "durable_objects": { "bindings": [{ "name": "DEVICES", "class_name": "DeviceHub" }] },
