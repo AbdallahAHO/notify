@@ -2,7 +2,8 @@
  * Writes migrations/ for D1 from the kit's tables and every feature's steps, one file per step with its kit_migrations
  * record, so `wrangler d1 migrations apply DB --remote` brings the database up at deploy and `migrate()` finds every
  * step done at runtime. Files are only added; a step that changed after it was written stops the script (a change is a
- * new step at the end of the feature's list).
+ * new step at the end of the feature's list). Run `wrangler d1 migrations apply` before the first `wrangler dev`: a step
+ * `migrate()` already ran is replayed, and only `create … if not exists` steps replay cleanly.
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -34,7 +35,8 @@ for (const [feature, steps] of sets)
       if (shipped.hash !== sha(step)) throw new Error(`${feature} step ${index + 1} changed after ${shipped.file} was written; shipped steps never change, add a new step instead`)
       continue
     }
-    const record = `insert into kit_migrations (feature, step, applied_at) values ('${feature}', ${index + 1}, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));`
+    // `or ignore`: in local dev `migrate()` may have run the step and recorded it first
+    const record = `insert or ignore into kit_migrations (feature, step, applied_at) values ('${feature}', ${index + 1}, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));`
     write(`${feature}_${index + 1}`, `-- kit: ${feature} step ${index + 1} sha256 ${sha(step)}\n${step.trim().replace(/;?$/, ';')}\n${record}\n`)
     added++
   }

@@ -3,4 +3,4 @@ create table if not exists asks (id text primary key, sender text not null, kind
 create index if not exists asks_created on asks (created_at);
 create table if not exists deliveries (id text primary key, ask_id text not null, destination_id text not null, state text not null, answer_token_hash text unique, created_at text not null, updated_at text not null, unique (ask_id, destination_id));
 create index if not exists deliveries_destination on deliveries (destination_id, state);
-insert into kit_migrations (feature, step, applied_at) values ('asks', 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+insert or ignore into kit_migrations (feature, step, applied_at) values ('asks', 1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
