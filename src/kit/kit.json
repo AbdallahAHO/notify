@@ -1,0 +1,42 @@
+{
+  "$comment": "Written by agent-api-kit; hashes are of the files as the kit last wrote them.",
+  "source": "github:AbdallahAHO/agent-api-kit",
+  "version": "1.5.0",
+  "modules": [
+    "core",
+    "db",
+    "oauth",
+    "guide",
+    "mcp",
+    "a2a",
+    "testing"
+  ],
+  "files": {
+    "a2a/README.md": "85d4753dcb6b3103f8235225387d8a4707cef168efcd09044702f0b8275a45df",
+    "a2a/index.ts": "deca0d4c7766714d5d4fce3384b3465480a593a59551616a2f0f174e20e69119",
+    "core/README.md": "f8d9db1b152557013d6907bcfd356b6fc1ec29ea0d0e805cbb35f9360f0312f8",
+    "core/api.ts": "e4a1c02824df812768c6e253dad369537128b36bd748ddc886716b2a49fc2769",
+    "core/auth.ts": "9fac388375954dbbde76b3759d5b9a5c41a8c3b8c2ec34e2a94a9c64e5eeb79e",
+    "core/cache.ts": "d2ee9f4c9e9db9ee94d75259713879420d1749fd78485056f8ab76a7cb6df923",
+    "core/discovery.ts": "c7ed320b6358c6691b9c4942a48c344f0221fc540ced1a01d705e3f365484f09",
+    "core/guards.ts": "a0dad7027dd6223366c013ca97d4268c48274f4bb7583d3f14ddf468137f15fd",
+    "core/hal.ts": "7d42c3ad2891a2a3728a89809166d8f737f6ef73c5fa95e5987c9aea1cb947fd",
+    "core/kv.ts": "cc0e8e6004abcbad647b11cb6be66f8fd03e675738b093958cf7a2681745e099",
+    "core/problem.ts": "f801cee2163ae372f99e5436141103e4f77ef56a35064e646f41725928aec6d1",
+    "db/README.md": "11720c1b2d3398b7b81fbb5e66b901b2774f4bdd6166778a56ee367c56e95b26",
+    "db/guards.ts": "765a1fa96a6678b714503697f290333973a3a14536da2c82935e13988c4839f0",
+    "db/index.ts": "9b88fe762818f90a1f25e3210f010db3709b19031081e6ce0f8714ae508d00cb",
+    "guide/README.md": "7d47ae1bc8ae12007edb94651b276a73562c6a185ddab77503ed1baf34866415",
+    "guide/guide.ts": "ac3def40511305aa9ec8938c57a12c4dff144a3d5cf958fd4ea7ec856c14e2fa",
+    "guide/reference.ts": "1611ad05817cb3039e6e16b0560b753a1e4faff9434e3744e96311e642470379",
+    "index.ts": "d5177ea1a2618df98fcd05a84876a6ef7ac4f095d3d67cac02d2cf1911e9a1f8",
+    "mcp/README.md": "96e9090ed157ac9d2a568aacbecf9c45e554d99b9cc8f4963cba908165442f4f",
+    "mcp/index.ts": "f48ca9781322b9ea78e50cdd50cd333a38414c30888dcc6bdc649be8f34741f8",
+    "oauth/README.md": "2a5aeb9b01b07c1021847a18825606b6d9ca7860730c849278774db76e67048c",
+    "oauth/index.ts": "2a73de5311709676bffbc038f0638181198e3808a7faaf846806d230be8ddf26",
+    "oauth/schema.ts": "9c57fceb47d771281e49c641520389eeca5ddac0af8dbacfc385e9639c043b94",
+    "oauth/store.ts": "4f89793b421d6d67e95ba3adc87588cfbbe1ffb8d6aade65cb84b8c8faeb0e97",
+    "testing/README.md": "5892c15713bb111598ea54a0cb62cde6a7352d179f9206cbfdf3ac092bd3a0ef",
+    "testing/index.ts": "e01e335fbb4226df4800dfbe42b5933f4ac1c7f1e4a547ad76cd1899cf1e45e7"
+  }
+}

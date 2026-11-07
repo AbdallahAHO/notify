@@ -1,0 +1,8 @@
+# Local secrets for `wrangler dev`: copy to .dev.vars (git-ignored). Prod: `wrangler secret put <NAME>`.
+# API_KEYS holds name:sha256 hashes, never keys (mint: node -e "…mintApiKey('ntf')" — see AGENTS.md).
+API_KEYS=""
+# Signs callbackUrl POSTs (X-Notify-Signature: sha256=<hmac>); give it to whoever verifies callbacks.
+CALLBACK_SIGNING_KEY=""
+PUBLIC_HOST="localhost"
+# Browser origins allowed cross-origin (the notify-console app), comma-separated.
+CONSOLE_ORIGINS="http://localhost:5173"

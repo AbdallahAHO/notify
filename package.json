@@ -1,0 +1,35 @@
+{
+  "name": "notify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
+    "guide": "tsx scripts/guide.ts",
+    "migrations": "tsx scripts/migrations.ts",
+    "deploy": "pnpm guide && pnpm migrations && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test/workers/tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/zod-openapi": "^1.6.3",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@scalar/hono-api-reference": "^0.12.17",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.14",
+    "jose": "^6.2.14",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.6.0",
+    "@cloudflare/workers-types": "5.20261106.1",
+    "@types/node": "^24.19.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5",
+    "wrangler": "4.158.0"
+  }
+}

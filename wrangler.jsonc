@@ -1,0 +1,24 @@
+// Notify on Cloudflare Workers (Escalay account, pinned; cloners change account_id, database_id and routes, see
+// AGENTS.md "Seams"). Secrets (API_KEYS, CALLBACK_SIGNING_KEY, OAUTH_SIGNING_KEY)
+// go in with `wrangler secret put`, locally in .dev.vars (git-ignored; copy .dev.vars.example). The prod checklist is
+// in AGENTS.md: create the D1 database remotely and put its id below before the first deploy.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "notify-api",
+  "main": "src/worker.ts",
+  "account_id": "8767944cf017742f142dba58aea8858d",
+  "compatibility_date": "2026-11-07",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  // Enable at prod: the custom domain (needs a token with --with-zone aaho.cloud)
+  // "routes": [{ "pattern": "notify.aaho.cloud", "custom_domain": true }],
+  "d1_databases": [
+    // migrations/ is written by `pnpm migrations` from every feature's steps and applied at deploy
+    { "binding": "DB", "database_name": "notify-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  // One DeviceHub per device destination: holds its hibernating WebSockets
+  "durable_objects": { "bindings": [{ "name": "DEVICES", "class_name": "DeviceHub" }] },
+  // Durable Object class migrations (not D1's migrations_dir above)
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DeviceHub"] }]
+}
