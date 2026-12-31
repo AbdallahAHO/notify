@@ -15,6 +15,7 @@ const wait = z.number().int().min(0).max(LIMITS.maxWait).optional().describe(`Se
 export const asksTools: McpTool[] = [
   mcpTool({
     name: 'create_ask', title: 'Ask the owner',
+    cli: { name: 'ask create', examples: [{ run: 'ask create --to tag:desk --kind approval --title "Continue?"', about: 'Ask the desk devices for approval' }] },
     description: `Sends a message, notification, approval or question to the owner's devices/webhooks and, with wait, waits for the answer. Get \`to\` from list_destinations (an id, or tag:<tag>). Limits: title ${LIMITS.title}, body ${LIMITS.body}, up to ${LIMITS.actions} actions of ${LIMITS.action} chars.`,
     input: z.object({
       to: z.array(z.string()).min(1).describe('Destination ids (dst_…) and/or tag:<tag>.'),
@@ -32,6 +33,7 @@ export const asksTools: McpTool[] = [
   }),
   mcpTool({
     name: 'get_ask', title: 'One ask', description: 'An ask’s status, answer and each delivery’s state. With wait, holds until it is answered (up to 30 s): use it to keep waiting after create_ask.',
+    cli: { name: 'ask view', examples: [{ run: 'ask view ask_123 --wait 10', about: 'Wait up to ten seconds for an answer' }] },
     input: z.object({ id, wait }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     call: ({ id, wait }) => ({ path: `${PATH}/${encodeURIComponent(id)}`, query: { wait } }),
@@ -39,6 +41,7 @@ export const asksTools: McpTool[] = [
   }),
   mcpTool({
     name: 'list_asks', title: 'Recent asks', description: 'Recent asks from every sender, newest first, with status and answer. Unacknowledged notifications count as open: filter by kind for pending decisions.',
+    cli: { name: 'ask list', examples: [{ run: 'ask list --status open', about: 'List unanswered asks' }] },
     input: z.object({ status: z.enum(['open', 'answered', 'dismissed', 'cancelled', 'expired']).optional().describe('Only this status.'), kind: z.enum(['message', 'notification', 'approval', 'question']).optional().describe('Only this kind.'), sender: z.string().optional().describe('Only asks sent by this API client name.'), limit: z.number().int().min(1).max(100).optional().describe('At most this many (default 20).') }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     call: (args) => ({ path: PATH, query: args }),
@@ -46,6 +49,7 @@ export const asksTools: McpTool[] = [
   }),
   mcpTool({
     name: 'cancel_ask', title: 'Cancel an ask', description: 'Cancels an open ask and retracts it from every device and webhook. Fails if it is already answered, cancelled or expired.',
+    cli: { name: 'ask cancel', examples: [{ run: 'ask cancel ask_123', about: 'Retract an open ask' }] },
     input: z.object({ id }),
     annotations: { destructiveHint: true, idempotentHint: true, openWorldHint: true },
     call: ({ id }) => ({ method: 'POST', path: `${PATH}/${encodeURIComponent(id)}/cancel` }),

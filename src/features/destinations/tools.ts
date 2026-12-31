@@ -11,6 +11,7 @@ const line = (row: Card) =>
 export const destinationsTools: McpTool[] = [
   mcpTool({
     name: 'list_destinations', title: 'Destinations',
+    cli: { name: 'destination list', examples: [{ run: 'destination list --kind device', about: 'List paired devices' }] },
     description: 'Every active destination (devices and webhooks) with its id, tags and whether a device is online. Call it first to choose `to` for create_ask: an id, or `tag:<tag>` for all carrying a tag.',
     input: z.object({
       kind: z.enum(['device', 'webhook']).optional().describe('Only this kind.'),
@@ -24,6 +25,7 @@ export const destinationsTools: McpTool[] = [
   }),
   mcpTool({
     name: 'get_destination', title: 'One destination', description: 'One destination: kind, tags, whether a device is online now, when it was last seen.',
+    cli: { name: 'destination view', examples: [{ run: 'destination view dst_123', about: 'Check a device' }] },
     input: z.object({ id: z.string().describe('The destination’s id (`dst_…`), from list_destinations.') }),
     annotations: { readOnlyHint: true, openWorldHint: false },
     call: ({ id }) => ({ path: `${PATH}/${encodeURIComponent(id)}` }),

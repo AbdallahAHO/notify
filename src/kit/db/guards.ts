@@ -9,9 +9,9 @@
  * const app = createAgentApi({ …, guards: { store: guards } })
  */
 import { and, eq, lte, sql } from 'drizzle-orm'
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { GuardStore, StoredAnswer } from '../core/guards.js'
-import { migrate, type Db } from './index.js'
+import { migrate, migrationSteps, type Db } from './index.js'
 
 /** One row per rate window (`rate`) or idempotency key (`key`); `value` is empty while a key's request runs. */
 export const kitGuards = sqliteTable('kit_guards', {
@@ -21,17 +21,42 @@ export const kitGuards = sqliteTable('kit_guards', {
   used: integer('used').notNull(),
   value: text('value').notNull(),
   expiresAt: integer('expires_at').notNull(),
-}, (table) => [primaryKey({ columns: [table.kind, table.id] })])
+}, (table) => [primaryKey({ columns: [table.kind, table.id] }), index('kit_guards_expires_at').on(table.expiresAt)])
 
-export const GUARD_MIGRATIONS = ['create table if not exists kit_guards (kind text not null, id text not null, start integer not null, used integer not null, value text not null, expires_at integer not null, primary key (kind, id))'] as const
+/**
+ * The table's steps, in order. Step 2 drops every stored idempotency answer once: through 1.30.0 an answer that showed
+ * a secret once (a new key) was kept whole for a day, and it lapses within that day anyway. Locks of requests still
+ * running and rate windows stay. One a 1.30.0 instance writes later has no version and is never replayed.
+ */
+const sqlite = [
+  'create table if not exists kit_guards (kind text not null, id text not null, start integer not null, used integer not null, value text not null, expires_at integer not null, primary key (kind, id))',
+  "delete from kit_guards where kind = 'key' and value <> ''",
+  'create index if not exists kit_guards_expires_at on kit_guards (expires_at)',
+] as const
+/** Steps for both guard stores. @example await migrate(db, 'guards', GUARD_MIGRATIONS) */
+export const GUARD_MIGRATIONS = migrationSteps(sqlite, [
+  'create table if not exists kit_guards (kind text not null, id text not null, start bigint not null, used integer not null, value text not null, expires_at bigint not null, primary key (kind, id))',
+  ...sqlite.slice(1),
+])
 
-/** Makes the guards' table if needed and drops expired rows (epoch ms throughout). */
+const PRUNE_BATCH = 256
+
+/** Reclaims expired guards in indexed batches. @example const store = await dbGuardStore(db) */
 export const dbGuardStore = async (db: Db): Promise<GuardStore> => {
   await migrate(db, 'guards', GUARD_MIGRATIONS)
-  await db.delete(kitGuards).where(lte(kitGuards.expiresAt, Date.now()))
   const key = (id: string) => and(eq(kitGuards.kind, 'key'), eq(kitGuards.id, id))
+  // Set before the delete runs, so calls arriving together prune once
+  let nextPrune = -Infinity
+  const prune = async (now: number) => {
+    if (now < nextPrune) return
+    nextPrune = now + 60_000
+    const batch = sql`(kind, id) in (select kind, id from kit_guards where expires_at <= ${now} order by expires_at limit ${PRUNE_BATCH})`
+    const removed = await db.delete(kitGuards).where(and(batch, lte(kitGuards.expiresAt, now))).returning({ at: kitGuards.expiresAt })
+    if (removed.length === PRUNE_BATCH) nextPrune = now + 1_000
+  }
   return {
     count: async (id, windowMs, now) => {
+      await prune(now)
       // SQLite evaluates every `set` against the row as it was, so `start` and `used` restart together
       const stale = sql`${kitGuards.start} <= ${now - windowMs}`
       const [window] = await db.insert(kitGuards).values({ kind: 'rate', id, start: now, used: 1, value: '', expiresAt: now + windowMs })
@@ -47,6 +72,7 @@ export const dbGuardStore = async (db: Db): Promise<GuardStore> => {
       return window!
     },
     claim: async (id, lockMs, now) => {
+      await prune(now)
       // An expired answer, or a lock whose request died, no longer holds the key
       await db.delete(kitGuards).where(and(key(id), lte(kitGuards.expiresAt, now)))
       const taken = await db.insert(kitGuards).values({ kind: 'key', id, start: now, used: 0, value: '', expiresAt: now + lockMs }).onConflictDoNothing().returning({ id: kitGuards.id })
@@ -55,7 +81,11 @@ export const dbGuardStore = async (db: Db): Promise<GuardStore> => {
       if (!row) return null
       return row.value ? (JSON.parse(row.value) as StoredAnswer) : 'running'
     },
-    save: async (id, answer, expiresAt) => void (await db.update(kitGuards).set({ value: JSON.stringify(answer), expiresAt }).where(key(id))),
+    // An upsert: a request that outlived its lock may find its row pruned, and its answer still counts
+    save: async (id, answer, expiresAt) => {
+      const value = JSON.stringify(answer)
+      await db.insert(kitGuards).values({ kind: 'key', id, start: 0, used: 0, value, expiresAt }).onConflictDoUpdate({ target: [kitGuards.kind, kitGuards.id], set: { value, expiresAt } })
+    },
     release: async (id) => void (await db.delete(kitGuards).where(and(key(id), eq(kitGuards.value, '')))),
   }
 }
