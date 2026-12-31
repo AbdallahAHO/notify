@@ -2,7 +2,7 @@
 
 An agent-ready HTTP API (Cloudflare Workers, or Node + SQLite in Docker) that sends **asks** (a message, notification, approval or question) to
 enrolled **destinations** (ESP32 devices over WebSockets, webhooks) and brings the answer back. Built on
-[agent-api-kit](https://github.com/AbdallahAHO/agent-api-kit) 1.5.0 (the standard: its `docs/STANDARD.md`). Callers:
+[api-kit](https://github.com/escalay/api-kit) 1.51.1 (the standard: its `docs/STANDARD.md`). Callers:
 agents over HTTP, MCP (`/mcp`) or A2A (`/a2a`), n8n, scripts.
 
 ## Commands

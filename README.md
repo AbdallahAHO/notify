@@ -17,7 +17,7 @@ from the same code. Devices run the buddy-kit firmware; the wire format is
 
 ## Quickstart: Cloudflare
 
-Needs a Cloudflare account (check Cloudflare's current plan limits for D1 and Durable Objects) and Node ≥ 22.16
+Needs a Cloudflare account (check Cloudflare's current plan limits for D1 and Durable Objects) and Node ≥ 22.19
 with pnpm.
 
 ```bash
@@ -67,7 +67,7 @@ passes only the variables it reads (`container/entrypoint.sh`). Put TLS in front
 ## Architecture
 
 ```
-agents ─HTTP/MCP/A2A─▶ app (Hono, agent-api-kit) ─▶ features: destinations · asks (+ deliveries) · pairing
+agents ─HTTP/MCP/A2A─▶ app (Hono, api-kit) ─▶ features: destinations · asks (+ deliveries) · pairing
                                          │                         │ repos: the only queries (Drizzle)
                                          │                         ▼
                                          │              D1 (Workers) │ SQLite file (Node)

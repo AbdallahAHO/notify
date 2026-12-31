@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.16.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
@@ -18,13 +18,14 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test/workers/tsconfig.json"
   },
   "dependencies": {
+    "@asteasolutions/zod-to-openapi": "^9.1.0",
     "@hono/node-server": "^2.1.6",
-    "@hono/zod-openapi": "^1.6.3",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "@scalar/hono-api-reference": "^0.12.17",
+    "@hono/zod-openapi": "^1.6.4",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@scalar/hono-api-reference": "^0.12.31",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.14",
-    "jose": "^6.2.14",
+    "hono": "^5.0.1",
+    "jose": "^6.3.1",
     "tsx": "^4.23.15",
     "ws": "^8.23.4",
     "zod": "^4.6.7"
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.6.0",
     "@cloudflare/workers-types": "5.20261106.1",
+    "@escalay/kit": "1.51.1",
     "@types/node": "^24.19.2",
     "@types/ws": "^8.18.2",
     "typescript": "^7.0.2",
@@ -43,7 +45,7 @@
   "cloudflare": {
     "bindings": {
       "API_KEYS": {
-        "description": "Client keys as `name:sha256`, comma-separated. Make one: `node -e \"const c=require('node:crypto');const k='ntf_'+c.randomBytes(24).toString('base64url');console.log(k, c.createHash('sha256').update(k).digest('hex'))\"` \u2014 keep the key, paste `owner:<hash>` here."
+        "description": "Client keys as `name:sha256`, comma-separated. Make one: `node -e \"const c=require('node:crypto');const k='ntf_'+c.randomBytes(24).toString('base64url');console.log(k, c.createHash('sha256').update(k).digest('hex'))\"` — keep the key, paste `owner:<hash>` here."
       },
       "CALLBACK_SIGNING_KEY": {
         "description": "Signs callback POSTs (`X-Notify-Signature`). Generate with `openssl rand -hex 32`."
